@@ -1,0 +1,31 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: homework-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./home:/usr/share/nginx/html:ro
+    depends_on:
+      - service1
+      - service2
+      - service3
+
+  service1:
+    image: nginx:alpine
+    container_name: homework-service1
+    volumes:
+      - ./services/service1:/usr/share/nginx/html:ro
+
+  service2:
+    image: nginx:alpine
+    container_name: homework-service2
+    volumes:
+      - ./services/service2:/usr/share/nginx/html:ro
+
+  service3:
+    image: nginx:alpine
+    container_name: homework-service3
+    volumes:
+      - ./services/service3:/usr/share/nginx/html:ro
