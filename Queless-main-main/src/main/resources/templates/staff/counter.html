@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta th:name="_csrf" th:content="${_csrf.token}">
+<meta th:name="_csrf_header" th:content="${_csrf.headerName}">
+<title>Counter — QueueLess Staff</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+<style>
+.counter-hero{background:linear-gradient(135deg,#1e40af 0%,#1d4ed8 100%);border-radius:20px;padding:36px;color:#fff;margin-bottom:20px;box-shadow:0 8px 32px rgba(30,64,175,0.3);}
+.counter-hero-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;flex-wrap:wrap;gap:10px;}
+.c-queue-name{font-size:13px;font-weight:600;opacity:0.7;text-transform:uppercase;letter-spacing:1px;}
+.c-token-label{font-size:11px;font-weight:700;opacity:0.65;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.c-token-big{font-size:96px;font-weight:900;line-height:1;letter-spacing:-3px;}
+.c-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;}
+.cbtn{padding:11px 20px;border-radius:10px;font-weight:700;font-size:14px;border:none;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:7px;font-family:inherit;}
+.cbtn:hover{transform:translateY(-1px);}
+.cbtn-white{background:#fff;color:#1e40af;}
+.cbtn-white:hover{background:#eff6ff;}
+.cbtn-success{background:rgba(5,150,105,0.85);color:#fff;}
+.cbtn-success:hover{background:#059669;}
+.cbtn-warn{background:rgba(217,119,6,0.85);color:#fff;}
+.cbtn-warn:hover{background:#d97706;}
+.cbtn-danger{background:rgba(220,38,38,0.8);color:#fff;}
+.cbtn-danger:hover{background:#dc2626;}
+.cbtn-ghost{background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25);}
+.cbtn-ghost:hover{background:rgba(255,255,255,0.22);}
+.w-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border-light);}
+.w-row:last-child{border-bottom:none;}
+.w-token{font-size:22px;font-weight:900;color:var(--primary);min-width:64px;}
+.w-info{flex:1;}
+.w-info .w-name{font-weight:600;font-size:14px;color:var(--navy);}
+.w-info .w-time{font-size:12px;color:var(--subtle);margin-top:2px;}
+.w-acts{display:flex;gap:8px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-name">QueueLess<span class="dot">.</span></div>
+    <div class="brand-role">Staff Counter</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Operations</div>
+    <a href="/staff/counter" class="sidebar-link active"><span class="link-icon">&#127919;</span> Counter</a>
+  </nav>
+  <div class="sidebar-footer">
+    <form th:action="@{/logout}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button type="submit" class="btn btn-ghost btn-block" style="font-size:13px;">&#8594; Sign Out</button>
+    </form>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" onclick="openSidebar()">&#9776;</button>
+      <div class="topbar-title">Staff Counter</div>
+    </div>
+    <div class="topbar-right">
+      <span class="live-dot" style="font-size:12px;">Live</span>
+      <span class="topbar-clock" id="live-clock"></span>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div th:if="${success}" class="alert alert-success">&#10003; <span th:text="${success}"></span></div>
+    <div th:if="${error}"   class="alert alert-error">&#9888; <span th:text="${error}"></span></div>
+
+    <!-- Queue selector -->
+    <section class="dashboard-section">
+      <h3>&#127919; Select Queue</h3>
+      <form method="get" th:action="@{/staff/counter}" class="form-row" style="align-items:flex-end;">
+        <div class="form-group" style="flex:1;min-width:200px;">
+          <label class="form-label">Queue</label>
+          <select name="queueId" class="form-control">
+            <option value="">-- Select a queue --</option>
+            <option th:each="q : ${queues}"
+                    th:value="${q.id}"
+                    th:text="${q.queueName + ' (' + q.branch.name + ')'}"
+                    th:selected="${selectedQueue != null and selectedQueue.id == q.id}"></option>
+          </select>
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary">Load Queue</button>
+        </div>
+      </form>
+    </section>
+
+    <div th:if="${selectedQueue != null}" th:data-queue-id="${selectedQueue.id}">
+
+      <!-- Big counter display -->
+      <div class="counter-hero">
+        <div class="counter-hero-top">
+          <div>
+            <div class="c-queue-name" th:text="${selectedQueue.queueName}"></div>
+            <div style="font-size:12px;opacity:0.55;margin-top:2px;" th:text="${selectedQueue.branch.name}"></div>
+          </div>
+          <span th:text="${selectedQueue.status}"
+                th:class="${selectedQueue.status == 'OPEN'} ? 'badge badge-open' :
+                           (${selectedQueue.status == 'PAUSED'} ? 'badge badge-paused' : 'badge badge-closed')"></span>
+        </div>
+        <div class="c-token-label">Now Serving</div>
+        <div class="c-token-big"
+             th:id="'now-serving-' + ${selectedQueue.id}"
+             th:text="${selectedQueue.currentToken > 0} ? ${selectedQueue.prefix + #strings.toString(selectedQueue.currentToken)} : '—'">—</div>
+
+        <div class="c-actions">
+          <form th:action="@{/staff/call-next}" method="post" style="display:inline;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="queueId"   th:value="${selectedQueue.id}">
+            <input type="hidden" name="counterId" value="1">
+            <button type="submit" class="cbtn cbtn-white">&#9654; Call Next</button>
+          </form>
+          <form th:if="${selectedQueue.status == 'OPEN'}"
+                th:action="@{/staff/queue/pause/{id}(id=${selectedQueue.id})}" method="post" style="display:inline;"
+                onsubmit="return confirm('Pause this queue?')">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="cbtn cbtn-warn">&#9646;&#9646; Pause</button>
+          </form>
+          <form th:if="${selectedQueue.status == 'PAUSED'}"
+                th:action="@{/staff/queue/resume/{id}(id=${selectedQueue.id})}" method="post" style="display:inline;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="cbtn cbtn-success">&#9654; Resume</button>
+          </form>
+          <form th:if="${selectedQueue.status != 'CLOSED'}"
+                th:action="@{/staff/queue/close/{id}(id=${selectedQueue.id})}" method="post" style="display:inline;"
+                onsubmit="return confirm('Close this queue for today?')">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="cbtn cbtn-danger">&#10005; Close Queue</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Stats — servedToday comes from controller (actual COMPLETED count) -->
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-card-icon blue">&#128101;</div>
+          <div class="stat-val" th:id="'waiting-count-' + ${selectedQueue.id}" th:text="${selectedQueue.waitingCount}">0</div>
+          <div class="stat-lbl">Waiting</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon green">&#10003;</div>
+          <div class="stat-val" th:text="${servedToday != null ? servedToday : 0}">0</div>
+          <div class="stat-lbl">Served Today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon amber">&#9201;</div>
+          <div class="stat-val" th:text="${selectedQueue.avgServiceMinutes} + ' min'">5 min</div>
+          <div class="stat-lbl">Avg Service</div>
+        </div>
+      </div>
+
+      <!-- Waiting list -->
+      <section class="dashboard-section">
+        <h3>&#128101; Waiting List</h3>
+        <div th:if="${#lists.isEmpty(waitingList)}" class="empty-state">
+          <div style="font-size:36px;margin-bottom:10px;">&#128101;</div>
+          <p>No customers waiting right now.</p>
+        </div>
+        <div id="waiting-list-container" th:data-queue-id="${selectedQueue.id}">
+          <div th:each="b : ${waitingList}" class="w-row">
+            <div class="w-token" th:text="${b.tokenDisplay}">A001</div>
+            <div class="w-info">
+              <div class="w-name" th:text="${b.user.fullName}">Customer</div>
+              <div class="w-time" th:text="'Booked ' + ${#temporals.format(b.bookedAt,'hh:mm a')}"></div>
+            </div>
+            <span class="badge"
+                  th:classappend="${b.status == 'WAITING'} ? 'badge-waiting' :
+                                  (${b.status == 'CALLED'} ? 'badge-called' : 'badge-serving')"
+                  th:text="${b.status}"></span>
+            <div class="w-acts">
+              <!-- Mark Serving (only for CALLED) -->
+              <form th:if="${b.status == 'CALLED'}"
+                    th:action="@{/staff/serving/{id}(id=${b.id})}" method="post" style="display:inline;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="queueId" th:value="${selectedQueue.id}">
+                <button type="submit" class="btn btn-primary btn-sm">&#9654; Serving</button>
+              </form>
+              <!-- Complete (CALLED or SERVING) -->
+              <form th:if="${b.status == 'CALLED' or b.status == 'SERVING'}"
+                    th:action="@{/staff/complete/{id}(id=${b.id})}" method="post" style="display:inline;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="queueId" th:value="${selectedQueue.id}">
+                <button type="submit" class="btn btn-success btn-sm">&#10003; Done</button>
+              </form>
+              <!-- No Show (CALLED only) -->
+              <form th:if="${b.status == 'CALLED'}"
+                    th:action="@{/staff/no-show/{id}(id=${b.id})}" method="post" style="display:inline;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="queueId" th:value="${selectedQueue.id}">
+                <button type="submit" class="btn btn-warning btn-sm">No Show</button>
+              </form>
+              <!-- Recall (NO_SHOW) -->
+              <form th:if="${b.status == 'NO_SHOW'}"
+                    th:action="@{/staff/recall/{id}(id=${b.id})}" method="post" style="display:inline;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="queueId" th:value="${selectedQueue.id}">
+                <button type="submit" class="btn btn-ghost btn-sm">&#8617; Recall</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</div>
+<div id="toast-container"></div>
+<script th:src="@{/js/script.js}"></script>
+<script>
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sidebarOverlay').classList.add('show');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('show');}
+</script>
+</body>
+</html>

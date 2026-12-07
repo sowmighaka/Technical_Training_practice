@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Branches — QueueLess</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-name">QueueLess<span class="dot">.</span></div>
+    <div class="brand-role">Organisation</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Management</div>
+    <a href="/org/dashboard" class="sidebar-link"><span class="link-icon">&#9632;</span> Overview</a>
+    <a th:href="@{/org/{slug}/branches(slug=${org.slug})}" class="sidebar-link active"><span class="link-icon">&#127968;</span> Branches</a>
+    <a th:href="@{/org/{slug}/queues(slug=${org.slug})}" class="sidebar-link"><span class="link-icon">&#128203;</span> Queues</a>
+    <div class="sidebar-section-label" style="margin-top:8px;">Reports</div>
+    <a href="/org/reports/daily" class="sidebar-link"><span class="link-icon">&#128202;</span> Daily Analytics</a>
+    <a href="/org/reports/queues" class="sidebar-link"><span class="link-icon">&#128200;</span> Queue Report</a>
+  </nav>
+  <div class="sidebar-footer">
+    <form th:action="@{/logout}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button type="submit" class="btn btn-ghost btn-block" style="font-size:13px;">&#8594; Sign Out</button>
+    </form>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" onclick="openSidebar()">&#9776;</button>
+      <div>
+        <div class="topbar-title" th:text="${org.name} + ' — Branches'">Branches</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <a th:href="@{/org/dashboard}" class="btn btn-ghost btn-sm">&#8592; Back</a>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div th:if="${success}" class="alert alert-success">&#10003; <span th:text="${success}"></span></div>
+    <div th:if="${error}"   class="alert alert-error">&#9888; <span th:text="${error}"></span></div>
+
+    <!-- Create branch -->
+    <section class="dashboard-section">
+      <h3>&#43; Add New Branch</h3>
+      <form th:action="@{/org/{slug}/branches/create(slug=${org.slug})}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Branch Name *</label>
+            <input type="text" name="name" placeholder="e.g. Main Branch" required class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input type="text" name="city" placeholder="City" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="tel" name="phone" placeholder="+91 9876543210" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Address</label>
+            <input type="text" name="address" placeholder="Full address" class="form-control">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:14px;">Create Branch</button>
+      </form>
+    </section>
+
+    <!-- Branch list -->
+    <section class="dashboard-section">
+      <h3>&#127968; Your Branches
+        <span th:text="'(' + ${#lists.size(branches)} + ')'" style="font-size:13px;color:var(--muted);font-weight:600;"></span>
+      </h3>
+      <div th:if="${#lists.isEmpty(branches)}" class="empty-state">
+        <p>No branches yet. Add your first branch above.</p>
+      </div>
+      <div class="table-wrap" th:if="${!#lists.isEmpty(branches)}">
+        <table class="data-table">
+          <thead>
+            <tr><th>Name</th><th>City</th><th>Phone</th><th>Address</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="b : ${branches}">
+              <td><strong th:text="${b.name}"></strong></td>
+              <td th:text="${b.city}"></td>
+              <td th:text="${b.phone}"></td>
+              <td th:text="${b.address}" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></td>
+              <td>
+                <span th:text="${b.active ? 'Active' : 'Inactive'}"
+                      th:class="${b.active ? 'badge badge-active' : 'badge badge-cancelled'}"></span>
+              </td>
+              <td>
+                <form th:if="${b.active}"
+                      th:action="@{/org/{slug}/branches/{id}/delete(slug=${org.slug},id=${b.id})}"
+                      method="post" style="display:inline;"
+                      onsubmit="return confirm('Deactivate this branch?')">
+                  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                  <button type="submit" class="btn btn-warning btn-sm">Deactivate</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+<script>
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sidebarOverlay').classList.add('show');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('show');}
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard — QueueLess</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-name">QueueLess<span class="dot">.</span></div>
+    <div class="brand-role">Super Admin</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Administration</div>
+    <a href="/super-admin/dashboard" class="sidebar-link active"><span class="link-icon">&#9632;</span> Dashboard</a>
+  </nav>
+  <div class="sidebar-footer">
+    <form th:action="@{/logout}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button type="submit" class="btn btn-ghost btn-block" style="font-size:13px;">&#8594; Sign Out</button>
+    </form>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" onclick="openSidebar()">&#9776;</button>
+      <div class="topbar-title">Admin Dashboard</div>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div th:if="${success}" class="alert alert-success">&#10003; <span th:text="${success}"></span></div>
+    <div th:if="${error}"   class="alert alert-error">&#9888; <span th:text="${error}"></span></div>
+
+    <!-- Platform Stats -->
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+      <div class="stat-card">
+        <div class="stat-card-icon amber">&#9203;</div>
+        <div class="stat-val" th:text="${#lists.size(pendingOrgs)}">0</div>
+        <div class="stat-lbl">Pending Approvals</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon green">&#10003;</div>
+        <div class="stat-val" th:text="${#lists.size(activeOrgs)}">0</div>
+        <div class="stat-lbl">Active Organisations</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon blue">&#128101;</div>
+        <div class="stat-val" th:text="${totalUsers != null ? totalUsers : 0}">0</div>
+        <div class="stat-lbl">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon purple">&#127970;</div>
+        <div class="stat-val" th:text="${totalOrgs != null ? totalOrgs : 0}">0</div>
+        <div class="stat-lbl">Total Organisations</div>
+      </div>
+    </div>
+
+    <!-- Pending approvals -->
+    <section class="dashboard-section">
+      <h3>&#9203; Pending Approvals
+        <span th:text="'(' + ${#lists.size(pendingOrgs)} + ')'" style="font-size:13px;color:var(--warning);font-weight:600;"></span>
+      </h3>
+      <div th:if="${#lists.isEmpty(pendingOrgs)}" class="empty-state">
+        <div style="font-size:32px;margin-bottom:10px;">&#10003;</div>
+        <p>No pending approvals. All caught up!</p>
+      </div>
+      <div th:each="org : ${pendingOrgs}" class="pending-card fade-in">
+        <div class="pending-card-info">
+          <h4 th:text="${org.name}"></h4>
+          <p th:text="${org.category}"></p>
+          <p>Owner: <strong th:text="${org.owner.username}"></strong>
+             &nbsp;&middot;&nbsp; Registered: <span th:text="${#temporals.format(org.createdAt,'dd MMM yyyy')}"></span>
+          </p>
+          <p th:if="${org.email}" style="margin-top:4px;font-size:12px;color:var(--subtle);" th:text="${org.email}"></p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <form th:action="@{/super-admin/approve/{id}(id=${org.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="btn btn-success btn-sm">&#10003; Approve</button>
+          </form>
+          <form th:action="@{/super-admin/reject/{id}(id=${org.id})}" method="post"
+                onsubmit="return confirm('Reject this organisation?')">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="btn btn-danger btn-sm">&#10005; Reject</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active organisations -->
+    <section class="dashboard-section">
+      <h3>&#10003; Active Organisations
+        <span th:text="'(' + ${#lists.size(activeOrgs)} + ')'" style="font-size:13px;color:var(--success);font-weight:600;"></span>
+      </h3>
+      <div th:if="${#lists.isEmpty(activeOrgs)}" class="empty-state">
+        <p>No active organisations yet.</p>
+      </div>
+      <div class="table-wrap" th:if="${!#lists.isEmpty(activeOrgs)}">
+        <table class="data-table">
+          <thead>
+            <tr><th>Organisation</th><th>Category</th><th>Owner</th><th>Approved</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="org : ${activeOrgs}">
+              <td>
+                <strong th:text="${org.name}"></strong>
+                <div th:if="${org.email}" style="font-size:12px;color:var(--subtle);" th:text="${org.email}"></div>
+              </td>
+              <td th:text="${org.category}"></td>
+              <td th:text="${org.owner.username}"></td>
+              <td th:text="${org.approvedAt != null ? #temporals.format(org.approvedAt,'dd MMM yyyy') : '-'}"></td>
+              <td>
+                <form th:action="@{/super-admin/suspend/{id}(id=${org.id})}" method="post"
+                      onsubmit="return confirm('Suspend this organisation?')">
+                  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                  <button type="submit" class="btn btn-warning btn-sm">Suspend</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+<script>
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sidebarOverlay').classList.add('show');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('show');}
+</script>
+</body>
+</html>

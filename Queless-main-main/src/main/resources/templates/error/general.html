@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Error - QueueLess</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="auth-container">
+<div class="auth-card" style="text-align:center;">
+    <h1>QueueLess<span>.</span></h1>
+    <h2 style="color:#dc2626;margin-top:20px;">Something went wrong</h2>
+    <p th:text="${errorMessage}" style="color:#64748b;margin:15px 0;"></p>
+    <a th:href="@{/dashboard}" class="primary-btn"
+       style="display:inline-block;text-decoration:none;margin-top:10px;">
+        Go to Dashboard
+    </a>
+</div>
+</div>
+</body>
+</html>

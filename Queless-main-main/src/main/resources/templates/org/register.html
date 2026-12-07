@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register Organisation — QueueLess</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-shell">
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-name">QueueLess<span class="dot">.</span></div>
+    <div class="brand-role">Organisation</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Management</div>
+    <a href="/org/dashboard" class="sidebar-link"><span class="link-icon">&#9632;</span> Overview</a>
+    <a href="/register-organisation" class="sidebar-link active"><span class="link-icon">&#43;</span> New Organisation</a>
+  </nav>
+  <div class="sidebar-footer">
+    <form th:action="@{/logout}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <button type="submit" class="btn btn-ghost btn-block" style="font-size:13px;">&#8594; Sign Out</button>
+    </form>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" onclick="openSidebar()">&#9776;</button>
+      <div class="topbar-title">Register Organisation</div>
+    </div>
+  </header>
+
+  <main class="page-content" style="max-width:680px;">
+    <div th:if="${error}" class="alert alert-error">&#9888; <span th:text="${error}"></span></div>
+    <div th:if="${info}"  class="alert alert-success">&#8505; <span th:text="${info}"></span></div>
+
+    <div style="background:var(--primary-light,#eff6ff);border:1.5px solid #93c5fd;border-radius:12px;
+                padding:16px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:flex-start;">
+      <span style="font-size:22px;">&#127962;</span>
+      <div>
+        <div style="font-weight:700;font-size:14px;color:var(--primary);margin-bottom:4px;">How it works</div>
+        <ul style="color:var(--muted);font-size:13px;line-height:1.8;padding-left:16px;margin:0;">
+          <li>Fill in your organisation details below</li>
+          <li>Your application will be reviewed by our team</li>
+          <li>Once approved, you can create branches and queues</li>
+          <li>Staff can then operate counters in real time</li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="dashboard-section">
+      <form th:action="@{/register-organisation}" th:object="${orgRequest}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>Organisation Name *</label>
+          <input type="text" th:field="*{name}" placeholder="e.g. City General Hospital"
+                 class="form-control" style="width:100%;">
+          <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>Category *</label>
+          <select th:field="*{category}" class="form-control" style="width:100%;">
+            <option value="">-- Select category --</option>
+            <option value="Hospital">Hospital / Clinic</option>
+            <option value="Bank">Bank / Financial</option>
+            <option value="Government">Government Office</option>
+            <option value="Education">College / University</option>
+            <option value="Salon">Salon / Beauty</option>
+            <option value="Restaurant">Restaurant</option>
+            <option value="Laboratory">Diagnostic Laboratory</option>
+            <option value="CustomerService">Customer Service</option>
+            <option value="Other">Other</option>
+          </select>
+          <span class="error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>Description <span style="color:var(--subtle);font-weight:400;">(optional)</span></label>
+          <input type="text" th:field="*{description}" placeholder="Brief description of your organisation"
+                 class="form-control" style="width:100%;">
+        </div>
+
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <div class="form-group" style="flex:1;min-width:200px;margin-bottom:16px;">
+            <label>Contact Phone <span style="color:var(--subtle);font-weight:400;">(optional)</span></label>
+            <input type="tel" th:field="*{phone}" placeholder="+91 9876543210"
+                   class="form-control" style="width:100%;">
+            <span class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+          </div>
+          <div class="form-group" style="flex:1;min-width:200px;margin-bottom:16px;">
+            <label>Contact Email <span style="color:var(--subtle);font-weight:400;">(optional)</span></label>
+            <input type="email" th:field="*{email}" placeholder="contact@yourorg.com"
+                   class="form-control" style="width:100%;">
+            <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:24px;">
+          <label>Website <span style="color:var(--subtle);font-weight:400;">(optional)</span></label>
+          <input type="url" th:field="*{website}" placeholder="https://yourorg.com"
+                 class="form-control" style="width:100%;">
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary" style="padding:12px 28px;font-size:15px;">
+            Submit for Approval &#8594;
+          </button>
+          <a th:href="@{/org/dashboard}" style="color:var(--muted);font-size:14px;font-weight:600;">
+            &#8592; Cancel
+          </a>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+</div>
+<script>
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sidebarOverlay').classList.add('show');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('show');}
+</script>
+</body>
+</html>

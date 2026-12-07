@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QueueLess — Smart Queue Management</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+.landing-nav { display:flex; justify-content:space-between; align-items:center; padding:0 6%; height:68px; background:rgba(255,255,255,0.97); backdrop-filter:blur(12px); box-shadow:0 1px 0 var(--border); position:sticky; top:0; z-index:200; }
+.landing-logo { font-size:22px; font-weight:800; color:var(--navy); letter-spacing:-0.5px; display:flex; align-items:center; gap:8px; }
+.landing-logo .dot { color:var(--primary); }
+.landing-logo .logo-badge { background:var(--primary); color:#fff; font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; }
+.landing-nav-links { display:flex; align-items:center; gap:4px; }
+.landing-nav-links a { font-weight:500; color:var(--muted); font-size:14px; padding:7px 14px; border-radius:8px; transition:all .15s; }
+.landing-nav-links a:hover { color:var(--primary); background:var(--primary-light); }
+.landing-nav-links .nav-cta { background:var(--primary); color:#fff !important; padding:8px 18px; font-weight:600; border-radius:8px; }
+.landing-nav-links .nav-cta:hover { background:var(--primary-hover); }
+.hero-section { display:flex; justify-content:space-between; align-items:center; gap:60px; padding:90px 8% 80px; background:linear-gradient(135deg,#f8faff 0%,#f0f7ff 50%,#f8fffe 100%); }
+.hero-content { max-width:560px; }
+.hero-eyebrow { display:inline-flex; align-items:center; gap:8px; background:var(--primary-light); color:var(--primary); font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; padding:6px 14px; border-radius:20px; margin-bottom:24px; border:1px solid var(--primary-mid); }
+.hero-title { font-size:52px; line-height:1.1; font-weight:900; letter-spacing:-1.5px; color:var(--navy); margin-bottom:22px; }
+.hero-title .highlight { color:var(--primary); }
+.hero-desc { color:var(--muted); font-size:17px; line-height:1.75; margin-bottom:36px; max-width:480px; }
+.hero-actions { display:flex; gap:14px; flex-wrap:wrap; }
+.hero-trust { display:flex; align-items:center; gap:24px; margin-top:36px; padding-top:28px; border-top:1px solid var(--border); flex-wrap:wrap; }
+.hero-trust-stat strong { display:block; font-size:20px; font-weight:800; color:var(--navy); }
+.hero-trust-stat span { font-size:11px; color:var(--subtle); font-weight:500; }
+.hero-card { background:var(--surface); padding:28px; width:360px; flex-shrink:0; border-radius:24px; box-shadow:0 20px 60px rgba(30,64,175,0.12); border:1px solid var(--border); }
+.hero-card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.hero-card-title { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.hero-token-num { font-size:72px; font-weight:900; color:var(--primary); line-height:1; letter-spacing:-2px; margin-bottom:4px; }
+.hero-token-sub { font-size:13px; color:var(--subtle); margin-bottom:20px; }
+.hero-card-divider { height:1px; background:var(--border); margin:16px 0; }
+.hero-card-stats { display:flex; justify-content:space-around; }
+.hero-card-stat { text-align:center; }
+.hero-card-stat strong { display:block; font-size:22px; font-weight:800; color:var(--text); }
+.hero-card-stat span { font-size:11px; color:var(--subtle); font-weight:500; }
+.hero-card-status { display:flex; align-items:center; gap:8px; margin-top:18px; padding:10px 14px; background:var(--success-light); border-radius:8px; border:1px solid #a7f3d0; }
+.hero-card-status span { font-size:13px; font-weight:600; color:#065f46; }
+.section { padding:80px 8%; }
+.section-alt { background:var(--surface); }
+.section-label { display:inline-block; color:var(--primary); font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:14px; }
+.section-title { font-size:36px; font-weight:800; letter-spacing:-0.8px; color:var(--navy); margin-bottom:14px; }
+.section-desc { color:var(--muted); font-size:16px; line-height:1.7; max-width:560px; }
+.section-header { margin-bottom:52px; }
+.section-header.centered { text-align:center; }
+.section-header.centered .section-desc { margin:0 auto; }
+.steps-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:32px; }
+.step-card { text-align:center; padding:32px 24px; }
+.step-num { width:52px; height:52px; border-radius:50%; background:var(--primary); color:#fff; font-size:20px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; }
+.step-card h3 { font-size:17px; font-weight:700; margin-bottom:10px; color:var(--navy); }
+.step-card p { color:var(--muted); font-size:14px; line-height:1.65; }
+.features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px; }
+.feature-card { padding:28px; border:1.5px solid var(--border); border-radius:16px; transition:all .2s; background:var(--surface); }
+.feature-card:hover { border-color:var(--primary-mid); box-shadow:0 10px 30px rgba(30,64,175,0.1); transform:translateY(-3px); }
+.feature-icon { width:48px; height:48px; border-radius:12px; background:var(--primary-light); display:flex; align-items:center; justify-content:center; margin-bottom:18px; font-size:22px; }
+.feature-card h3 { font-size:16px; font-weight:700; margin-bottom:10px; color:var(--navy); }
+.feature-card p { color:var(--muted); font-size:14px; line-height:1.65; }
+.benefits-grid { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+.benefit-list { display:flex; flex-direction:column; gap:20px; }
+.benefit-item { display:flex; gap:16px; align-items:flex-start; }
+.benefit-icon { width:40px; height:40px; border-radius:10px; background:var(--primary-light); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.benefit-item h4 { font-size:15px; font-weight:700; margin-bottom:4px; color:var(--navy); }
+.benefit-item p { font-size:13px; color:var(--muted); line-height:1.6; }
+.benefit-visual { background:linear-gradient(135deg,var(--primary-light),var(--teal-light)); border-radius:20px; padding:36px; display:flex; flex-direction:column; gap:12px; }
+.bv-row { background:var(--surface); border-radius:10px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+.bv-label { font-size:13px; color:var(--muted); font-weight:500; }
+.bv-val { font-size:18px; font-weight:800; color:var(--navy); }
+.cta-section { background:linear-gradient(135deg,var(--primary) 0%,#1d4ed8 100%); padding:80px 8%; text-align:center; color:#fff; }
+.cta-section h2 { font-size:38px; font-weight:800; letter-spacing:-0.8px; margin-bottom:16px; }
+.cta-section p { font-size:17px; opacity:0.85; margin-bottom:36px; }
+.cta-actions { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+.btn-white { background:#fff; color:var(--primary); font-weight:700; padding:13px 28px; border-radius:8px; font-size:15px; display:inline-flex; align-items:center; gap:8px; transition:all .15s; }
+.btn-white:hover { background:#f0f7ff; color:var(--primary); }
+.btn-outline-white { background:transparent; color:#fff; border:2px solid rgba(255,255,255,0.5); font-weight:600; padding:13px 28px; border-radius:8px; font-size:15px; display:inline-flex; align-items:center; gap:8px; transition:all .15s; }
+.btn-outline-white:hover { background:rgba(255,255,255,0.1); border-color:#fff; color:#fff; }
+.faq-list { max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+.faq-item { border:1.5px solid var(--border); border-radius:12px; overflow:hidden; }
+.faq-q { padding:18px 22px; font-weight:600; font-size:15px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; color:var(--text); transition:background .15s; user-select:none; }
+.faq-q:hover { background:var(--bg-alt); }
+.faq-arrow { font-size:12px; color:var(--muted); transition:transform .2s; }
+.faq-item.open .faq-arrow { transform:rotate(180deg); }
+.faq-a { padding:0 22px; max-height:0; overflow:hidden; transition:max-height .3s ease,padding .3s ease; color:var(--muted); font-size:14px; line-height:1.7; }
+.faq-item.open .faq-a { max-height:200px; padding:0 22px 18px; }
+.landing-footer { background:var(--navy); color:#94a3b8; padding:60px 8% 32px; }
+.footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:48px; margin-bottom:48px; }
+.footer-brand .footer-logo { font-size:20px; font-weight:800; color:#fff; margin-bottom:12px; }
+.footer-brand p { font-size:14px; line-height:1.7; max-width:260px; }
+.footer-col h4 { font-size:12px; font-weight:700; color:#fff; text-transform:uppercase; letter-spacing:1px; margin-bottom:16px; }
+.footer-col a { display:block; font-size:14px; color:#94a3b8; margin-bottom:10px; transition:color .15s; }
+.footer-col a:hover { color:#fff; }
+.footer-bottom { border-top:1px solid #1e293b; padding-top:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:13px; }
+@media(max-width:900px){
+  .hero-section{flex-direction:column;padding:50px 6% 60px;}
+  .hero-title{font-size:36px;}
+  .hero-card{width:100%;}
+  .benefits-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:600px){
+  .hero-title{font-size:30px;}
+  .section-title{font-size:26px;}
+  .footer-grid{grid-template-columns:1fr;}
+  .landing-nav-links a.hide-mobile{display:none;}
+}
+</style>
+</head>
+<body>
+
+<header class="landing-nav">
+  <div class="landing-logo">
+    QueueLess<span class="dot">.</span>
+    <span class="logo-badge">BETA</span>
+  </div>
+  <nav class="landing-nav-links">
+    <a href="#how-it-works" class="hide-mobile">How It Works</a>
+    <a href="#features" class="hide-mobile">Features</a>
+    <a href="#for-orgs" class="hide-mobile">For Organisations</a>
+    <a href="/login">Login</a>
+    <a href="/register" class="nav-cta">Get Started</a>
+  </nav>
+</header>
+
+<!-- Hero -->
+<section class="hero-section">
+  <div class="hero-content fade-in">
+    <div class="hero-eyebrow">&#9889; Smart Queue Management</div>
+    <h1 class="hero-title">Your Time Matters.<br><span class="highlight">Waiting Doesn't.</span></h1>
+    <p class="hero-desc">Skip long queues, book your token online, and track your turn in real time. QueueLess brings digital queue management to every business.</p>
+    <div class="hero-actions">
+      <a href="/register" class="btn btn-primary btn-lg">Join a Queue &rarr;</a>
+      <a href="/register-organisation" class="btn btn-secondary btn-lg">Register Your Organisation</a>
+    </div>
+    <div class="hero-trust">
+      <div class="hero-trust-stat"><strong>100%</strong><span>Digital Tokens</span></div>
+      <div class="hero-trust-stat"><strong>Live</strong><span>Real-time Updates</span></div>
+      <div class="hero-trust-stat"><strong>Zero</strong><span>Physical Waiting</span></div>
+    </div>
+  </div>
+  <div class="hero-card fade-in">
+    <div class="hero-card-header">
+      <span class="hero-card-title">Your Queue Status</span>
+      <span class="live-dot">LIVE</span>
+    </div>
+    <div style="font-size:13px;color:var(--muted);font-weight:500;margin-bottom:4px;">Your Token</div>
+    <div class="hero-token-num">A024</div>
+    <div class="hero-token-sub">City General Hospital &mdash; OPD Queue</div>
+    <div class="hero-card-divider"></div>
+    <div class="hero-card-stats">
+      <div class="hero-card-stat"><strong>A021</strong><span>Now Serving</span></div>
+      <div class="hero-card-stat"><strong>3</strong><span>Ahead of You</span></div>
+      <div class="hero-card-stat"><strong>12 min</strong><span>Est. Wait</span></div>
+    </div>
+    <div class="hero-card-status">
+      <span class="live-dot" style="font-size:12px;"></span>
+      <span>Queue is open &mdash; you're getting closer!</span>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="section section-alt" id="how-it-works">
+  <div class="section-header centered">
+    <div class="section-label">Simple Process</div>
+    <h2 class="section-title">How QueueLess Works</h2>
+    <p class="section-desc">From booking to being served — the entire journey is digital, transparent and stress-free.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h3>Register &amp; Login</h3>
+      <p>Create your free account in seconds. No app download required — works in any browser.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h3>Find a Queue</h3>
+      <p>Search for hospitals, banks, government offices or any registered organisation near you.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h3>Book Your Token</h3>
+      <p>Select a service and get your digital token instantly. No physical presence needed to book.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <h3>Track in Real Time</h3>
+      <p>Watch your position update live. Get notified the moment your token is called.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section" id="features">
+  <div class="section-header centered">
+    <div class="section-label">Features</div>
+    <h2 class="section-title">Everything You Need</h2>
+    <p class="section-desc">A complete queue management platform built for real-world operations.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">&#128241;</div>
+      <h3>Online Token Booking</h3>
+      <p>Book your queue token from anywhere, anytime. No physical presence needed to secure your spot.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#9889;</div>
+      <h3>Real-Time Tracking</h3>
+      <p>Live position updates via Server-Sent Events. Your dashboard refreshes automatically — no manual reload.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128276;</div>
+      <h3>Instant Notifications</h3>
+      <p>Get alerted the moment your token is called. Never miss your turn or waste time waiting nearby.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128202;</div>
+      <h3>Analytics &amp; Reports</h3>
+      <p>Detailed daily and queue-level performance reports with charts, trends and CSV export.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#127970;</div>
+      <h3>Multi-Branch Support</h3>
+      <p>Manage multiple branches and queues under one organisation. Full data isolation per branch.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">&#128101;</div>
+      <h3>Staff Counter Tools</h3>
+      <p>Dedicated staff dashboard to call tokens, mark no-shows, recall customers and manage queue flow.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Benefits for Organisations -->
+<section class="section section-alt" id="for-orgs">
+  <div class="benefits-grid">
+    <div>
+      <div class="section-label">For Organisations</div>
+      <h2 class="section-title">Run Smarter Queues</h2>
+      <p class="section-desc" style="margin-bottom:32px;">Give your customers a better experience while your staff operates more efficiently.</p>
+      <div class="benefit-list">
+        <div class="benefit-item">
+          <div class="benefit-icon">&#9989;</div>
+          <div><h4>Reduce Crowding</h4><p>Customers wait from home. Only arrive when their turn is near.</p></div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">&#128200;</div>
+          <div><h4>Measure Performance</h4><p>Track completion rates, average wait times and peak hours daily.</p></div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">&#128274;</div>
+          <div><h4>Secure &amp; Isolated</h4><p>Each organisation's data is fully isolated. Role-based access control throughout.</p></div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">&#128640;</div>
+          <div><h4>Quick Setup</h4><p>Register your organisation, create branches and open queues in minutes.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="benefit-visual">
+      <div class="bv-row"><span class="bv-label">Total Bookings Today</span><span class="bv-val">142</span></div>
+      <div class="bv-row"><span class="bv-label">Customers Served</span><span class="bv-val" style="color:var(--success);">118</span></div>
+      <div class="bv-row"><span class="bv-label">Completion Rate</span><span class="bv-val" style="color:var(--teal);">83%</span></div>
+      <div class="bv-row"><span class="bv-label">Avg. Wait Time</span><span class="bv-val">8 min</span></div>
+      <div class="bv-row"><span class="bv-label">Active Queues</span><span class="bv-val" style="color:var(--primary);">4</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to Eliminate Waiting?</h2>
+  <p>Join QueueLess today. Free for customers. Simple setup for organisations.</p>
+  <div class="cta-actions">
+    <a href="/register" class="btn-white">Get Started Free &rarr;</a>
+    <a href="/register-organisation" class="btn-outline-white">Register Your Organisation</a>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section section-alt">
+  <div class="section-header centered">
+    <div class="section-label">FAQ</div>
+    <h2 class="section-title">Common Questions</h2>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Is QueueLess free for customers? <span class="faq-arrow">&#9660;</span></div>
+      <div class="faq-a">Yes. Registering and booking queue tokens is completely free for customers. There are no hidden charges.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How do I register my organisation? <span class="faq-arrow">&#9660;</span></div>
+      <div class="faq-a">Log in or create an account, then click "Register Your Organisation". Fill in your details and submit for approval. Our team reviews and approves within 24 hours.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How does real-time tracking work? <span class="faq-arrow">&#9660;</span></div>
+      <div class="faq-a">We use Server-Sent Events (SSE) to push live updates to your browser. Your queue position, current serving token and estimated wait time update automatically without any page refresh.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Can I cancel my booking? <span class="faq-arrow">&#9660;</span></div>
+      <div class="faq-a">Yes. You can cancel a WAITING booking from your dashboard at any time before your token is called.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What happens if I miss my turn? <span class="faq-arrow">&#9660;</span></div>
+      <div class="faq-a">Staff can mark your token as No-Show or Recall it. You will receive a notification if your token is recalled.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="landing-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">QueueLess.</div>
+      <p>Smart queue management for modern businesses. Eliminate waiting lines and serve customers better.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#for-orgs">For Organisations</a>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <a href="/login">Login</a>
+      <a href="/register">Register</a>
+      <a href="/register-organisation">Register Org</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Help Centre</a>
+      <a href="#">Contact Us</a>
+      <a href="#">Privacy Policy</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 QueueLess &mdash; Smart Waiting, Better Living.</span>
+    <span>Built with Spring Boot &amp; Thymeleaf</span>
+  </div>
+</footer>
+
+<script>
+function toggleFaq(el) {
+  const item = el.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+</script>
+</body>
+</html>
